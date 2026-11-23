@@ -342,6 +342,23 @@ const JambCbtTest: React.FC = () => {
               {currentQuestion.question_text}
             </h2>
 
+            {currentQuestion.image_url && (
+              <div className="mt-5 rounded-2xl border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-900/40 p-3 md:p-4">
+                <a href={currentQuestion.image_url} target="_blank" rel="noreferrer" className="block cursor-zoom-in" title="Open diagram in full size">
+                  <img
+                    src={currentQuestion.image_url}
+                    alt={currentQuestion.image_alt || currentQuestion.image_caption || 'Question diagram'}
+                    loading="lazy"
+                    className="mx-auto max-h-[420px] w-full object-contain rounded-xl"
+                  />
+                </a>
+                {currentQuestion.image_caption && (
+                  <p className="mt-2 text-center text-sm text-gray-500 dark:text-gray-400">{currentQuestion.image_caption}</p>
+                )}
+                <p className="mt-1 text-center text-[11px] text-gray-400">Select the diagram to view it larger.</p>
+              </div>
+            )}
+
             <div className="space-y-3 mt-7">
               {(['A', 'B', 'C', 'D'] as const).map((letter) => {
                 const text =
