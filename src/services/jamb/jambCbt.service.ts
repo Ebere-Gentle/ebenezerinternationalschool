@@ -204,7 +204,7 @@ async function getUnseenQuestions(
   let query = supabase
     .from('jamb_questions')
     .select(
-      'id,subject_id,question_text,option_a,option_b,option_c,option_d,difficulty,topic,year,source',
+      'id,subject_id,question_text,option_a,option_b,option_c,option_d,difficulty,topic,year,source,image_url,image_caption,image_alt',
     )
     .eq('subject_id', subjectId)
     .eq('is_active', true);
