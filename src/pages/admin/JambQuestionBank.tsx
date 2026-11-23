@@ -66,6 +66,10 @@ type Question = {
   is_active: boolean;
   created_at: string;
   updated_at: string;
+  image_url: string | null;
+  image_caption: string | null;
+  image_alt: string | null;
+  image_path: string | null;
   subject?: Subject;
 };
 
@@ -83,6 +87,10 @@ type Form = {
   source: string;
   difficulty: string;
   is_active: boolean;
+  image_url: string;
+  image_caption: string;
+  image_alt: string;
+  image_path: string;
 };
 
 const emptyForm: Form = {
@@ -99,6 +107,10 @@ const emptyForm: Form = {
   source: 'EIS JAMB CBT',
   difficulty: 'medium',
   is_active: true,
+  image_url: '',
+  image_caption: '',
+  image_alt: '',
+  image_path: '',
 };
 
 const PAGE_SIZE = 15;
@@ -383,6 +395,10 @@ const getSubjectCode = (subject: Subject) => {
 
 const JambQuestionBank: React.FC = () => {
   const fileRef = useRef<HTMLInputElement>(null);
+  const imageFileRef = useRef<HTMLInputElement>(null);
+  const [imageFile, setImageFile] = useState<File | null>(null);
+  const [imagePreview, setImagePreview] = useState('');
+  const [removeImage, setRemoveImage] = useState(false);
 
   const [subjects, setSubjects] = useState<Subject[]>([]);
   const [questions, setQuestions] = useState<Question[]>([]);
@@ -404,7 +420,13 @@ const JambQuestionBank: React.FC = () => {
   const [form, setForm] =
     useState<Form>(emptyForm);
 
-  const [importRows, setImportRows] =
+  useEffect(() => {
+    return () => {
+      if (imagePreview) URL.revokeObjectURL(imagePreview);
+    };
+  }, [imagePreview]);
+
+  const [importRows, setImportRows =
     useState<Record<string, string>[]>([]);
   const [importErrors, setImportErrors] =
     useState<string[]>([]);
@@ -568,6 +590,10 @@ const JambQuestionBank: React.FC = () => {
 
   const openCreate = () => {
     setEditing(null);
+    setImageFile(null);
+    setImagePreview('');
+    setRemoveImage(false);
+    if (imageFileRef.current) imageFileRef.current.value = '';
 
     setForm({
       ...emptyForm,
@@ -597,7 +623,15 @@ const JambQuestionBank: React.FC = () => {
       source: q.source || '',
       difficulty: q.difficulty,
       is_active: q.is_active,
+      image_url: q.image_url || '',
+      image_caption: q.image_caption || '',
+      image_alt: q.image_alt || '',
+      image_path: q.image_path || '',
     });
+    setImageFile(null);
+    setImagePreview('');
+    setRemoveImage(false);
+    if (imageFileRef.current) imageFileRef.current.value = '';
 
     setShowForm(true);
   };
@@ -654,6 +688,28 @@ const JambQuestionBank: React.FC = () => {
     setSaving(true);
 
     try {
+      let uploadedImageUrl = '';
+      let uploadedImagePath = '';
+
+      if (imageFile) {
+        const safeName = imageFile.name
+          .toLowerCase()
+          .replace(/[^a-z0-9.-]+/g, '-');
+        uploadedImagePath = `${form.subject_id}/${crypto.randomUUID()}-${safeName}`;
+        const { error: uploadError } = await supabase.storage
+          .from('jamb-question-images')
+          .upload(uploadedImagePath, imageFile, {
+            contentType: imageFile.type,
+            upsert: false,
+            cacheControl: '3600',
+          });
+        if (uploadError) throw uploadError;
+        const { data: publicUrl } = supabase.storage
+          .from('jamb-question-images')
+          .getPublicUrl(uploadedImagePath);
+        uploadedImageUrl = publicUrl.publicUrl;
+      }
+
       const payload = {
         subject_id: form.subject_id,
         question_text:
@@ -675,6 +731,10 @@ const JambQuestionBank: React.FC = () => {
           form.source.trim() || null,
         difficulty: form.difficulty,
         is_active: form.is_active,
+        image_url: uploadedImageUrl || (removeImage ? null : form.image_url || null),
+        image_path: uploadedImagePath || (removeImage ? null : form.image_path || null),
+        image_caption: removeImage ? null : form.image_caption.trim() || null,
+        image_alt: removeImage ? null : form.image_alt.trim() || null,
       };
 
       const result = editing
@@ -687,7 +747,18 @@ const JambQuestionBank: React.FC = () => {
             .insert(payload);
 
       if (result.error) {
+        if (uploadedImagePath) {
+          await supabase.storage.from('jamb-question-images').remove([uploadedImagePath]);
+        }
         throw result.error;
+      }
+
+      const previousImagePath = editing?.image_path;
+      if (previousImagePath && (removeImage || uploadedImagePath)) {
+        const { error: cleanupError } = await supabase.storage
+          .from('jamb-question-images')
+          .remove([previousImagePath]);
+        if (cleanupError) console.warn('Old question image cleanup failed:', cleanupError);
       }
 
       toast.success(
@@ -697,6 +768,10 @@ const JambQuestionBank: React.FC = () => {
       );
 
       setShowForm(false);
+      setImageFile(null);
+      setImagePreview('');
+      setRemoveImage(false);
+      if (imageFileRef.current) imageFileRef.current.value = '';
 
       await load();
     } catch (e: any) {
@@ -748,6 +823,13 @@ const JambQuestionBank: React.FC = () => {
     if (error) {
       toast.error(error.message);
       return;
+    }
+
+    if (q.image_path) {
+      const { error: imageError } = await supabase.storage
+        .from('jamb-question-images')
+        .remove([q.image_path]);
+      if (imageError) console.warn('Question image cleanup failed:', imageError);
     }
 
     toast.success('Question deleted.');
@@ -1622,6 +1704,38 @@ const JambQuestionBank: React.FC = () => {
                   className="mt-1 w-full rounded-xl border p-3 bg-transparent"
                 />
               </label>
+
+              <div className="rounded-2xl border border-dashed border-indigo-300 dark:border-indigo-700 bg-indigo-50/50 dark:bg-indigo-900/10 p-4 space-y-3">
+                <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+                  <div>
+                    <p className="font-bold text-gray-900 dark:text-white">Question diagram / image (optional)</p>
+                    <p className="text-xs text-gray-500">PNG, JPG or WebP · Maximum 10 MB</p>
+                  </div>
+                  <button type="button" onClick={() => imageFileRef.current?.click()} className="inline-flex items-center justify-center gap-2 rounded-xl bg-indigo-600 px-4 py-2.5 text-sm font-bold text-white hover:bg-indigo-700">
+                    <Upload className="w-4 h-4" /> {imageFile || form.image_url ? 'Replace image' : 'Upload image'}
+                  </button>
+                  <input ref={imageFileRef} type="file" accept="image/png,image/jpeg,image/webp" className="hidden" onChange={(e) => {
+                    const file = e.target.files?.[0];
+                    if (!file) return;
+                    if (!['image/png','image/jpeg','image/webp'].includes(file.type)) { toast.error('Choose a PNG, JPG or WebP image.'); e.target.value = ''; return; }
+                    if (file.size > 10 * 1024 * 1024) { toast.error('Image must not exceed 10 MB.'); e.target.value = ''; return; }
+                    setImageFile(file);
+                    setRemoveImage(false);
+                    setImagePreview(URL.createObjectURL(file));
+                  }} />
+                </div>
+                {(imagePreview || (form.image_url && !removeImage)) && (
+                  <div className="relative rounded-xl border dark:border-gray-700 bg-white dark:bg-gray-900 p-2">
+                    <img src={imagePreview || form.image_url} alt={form.image_alt || 'Question diagram preview'} className="max-h-64 w-full object-contain rounded-lg" />
+                    {form.image_caption && <p className="text-xs text-center text-gray-500 mt-2">{form.image_caption}</p>}
+                    <button type="button" onClick={() => { setImageFile(null); setImagePreview(''); setRemoveImage(true); setForm((f) => ({ ...f, image_url: '', image_path: '', image_caption: '', image_alt: '' })); if (imageFileRef.current) imageFileRef.current.value = ''; }} className="mt-2 text-xs font-bold text-red-600 hover:text-red-700">Remove image</button>
+                  </div>
+                )}
+                <div className="grid md:grid-cols-2 gap-3">
+                  <label className="text-sm">Image caption (optional)<input value={form.image_caption} onChange={(e) => setForm((f) => ({ ...f, image_caption: e.target.value }))} className="mt-1 w-full rounded-xl border p-3 bg-transparent" placeholder="e.g. Figure 1: Simple electric circuit" /></label>
+                  <label className="text-sm">Alternative text<input value={form.image_alt} onChange={(e) => setForm((f) => ({ ...f, image_alt: e.target.value }))} className="mt-1 w-full rounded-xl border p-3 bg-transparent" placeholder="Describe the diagram for screen readers" /></label>
+                </div>
+              </div>
 
               <div className="grid md:grid-cols-2 gap-3">
                 {(
