@@ -25,6 +25,9 @@ export type JambQuestion = {
   topic: string | null;
   year: number | null;
   source: string | null;
+  image_url: string | null;
+  image_caption: string | null;
+  image_alt: string | null;
 };
 
 export type JambRegistrationSubject = {
