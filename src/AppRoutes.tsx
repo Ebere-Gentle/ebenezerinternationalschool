@@ -47,6 +47,7 @@ import AdminAsstPayment from './pages/adminAsst/AdminAsstPayment';
 import AttendanceManagement from './pages/academic/AttendanceManagement';
 import StudentStore from './pages/student/StudentStore';
 import StoreManagement from './pages/store/StoreManagement';
+import VerifyReceipt from './pages/VerifyReceipt';
 
 import StudentViewTest from './pages/student/results/StudentViewTest';
 import StudentViewExam from './pages/student/results/StudentViewExam';
@@ -151,6 +152,7 @@ const AppRoutes: React.FC = () => (
     </Route>
 
     <Route path="/store-management" element={<ProtectedRoute allowedRoles={["admin", "super_admin", "director"]}><MainLayout /></ProtectedRoute>}><Route index element={<StoreManagement />} /></Route>
+    <Route path="/verify-receipt" element={<ProtectedRoute allowedRoles={["admin", "super_admin", "director", "finance", "record_keeper", "admin_asst"]}><MainLayout /></ProtectedRoute>}><Route index element={<VerifyReceipt />} /></Route>
 
     <Route path="/attendance" element={<ProtectedRoute allowedRoles={[...ATTENDANCE_ADMIN_ROLES, 'teacher']}><MainLayout /></ProtectedRoute>}>
       <Route index element={<AttendanceManagement />} />
