@@ -14,6 +14,8 @@ const money = (n: number) => new Intl.NumberFormat('en-NG',{style:'currency',cur
 
 const StoreManagement: React.FC = () => {
   const { user } = useAuth();
+  const normalizedRole = String(user?.role || '').trim().toLowerCase().replace(/[\\s-]+/g, '_');
+  const canManageStore = normalizedRole === 'branch_admin' || normalizedRole === 'record_keeper';
   const [branchId,setBranchId]=useState(user?.branch_id||'');
   const [classes,setClasses]=useState<SchoolClass[]>([]);
   const [categories,setCategories]=useState<Category[]>([]);
@@ -128,7 +130,9 @@ const StoreManagement: React.FC = () => {
     }catch(e:any){toast.error(e.message||'Unable to record collection');}
   };
 
-  if(loading)return <div className="min-h-[50vh] grid place-items-center"><RefreshCw className="animate-spin text-indigo-600" size={28}/></div>;
+  if (!canManageStore) return <div className="max-w-2xl mx-auto rounded-2xl border bg-white p-8 text-center"><Package className="mx-auto text-indigo-500 mb-3" size={40}/><h1 className="text-xl font-bold text-gray-900">Store management restricted</h1><p className="mt-2 text-sm text-gray-500">Only your branch administrator and record keeper can manage School Store collections, products, stock and orders.</p></div>;
+
+  if(loading)return <div className="min-h-[50vh] grid place-items-center"><RefreshCw className="animate-spin text-indigo-600" size={28}/> </div>;
 
   return <div className="space-y-6 pb-10">
     <div className="rounded-3xl bg-gradient-to-r from-slate-900 via-indigo-900 to-blue-800 text-white p-6 md:p-8">
