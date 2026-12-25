@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import { Link } from 'react-router-dom';
 import { Package, Plus, Upload, RefreshCw, Boxes, ClipboardCheck, Search, ImagePlus, CheckCircle2 } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { useAuth } from '../../hooks/useAuth';
@@ -133,7 +134,7 @@ const StoreManagement: React.FC = () => {
     <div className="rounded-3xl bg-gradient-to-r from-slate-900 via-indigo-900 to-blue-800 text-white p-6 md:p-8">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4"><div><p className="text-indigo-200 text-xs uppercase tracking-widest font-bold">Inventory and sales</p><h1 className="text-3xl font-black mt-1">School Store Management</h1><p className="text-indigo-100 mt-2">Create collections, publish class-priced items, monitor stock and release paid orders.</p></div><div className="rounded-2xl bg-white/10 p-4"><Boxes size={28}/><p className="text-2xl font-extrabold mt-2">{products.length}</p><p className="text-xs text-indigo-100">Store items</p></div></div>
     </div>
-    <div className="flex gap-2"><button onClick={()=>setTab('products')} className={`px-4 py-2.5 rounded-xl text-sm font-bold ${tab==='products'?'bg-indigo-600 text-white':'bg-white border text-gray-600'}`}><Package size={16} className="inline mr-2"/>Collections & products</button><button onClick={()=>setTab('orders')} className={`px-4 py-2.5 rounded-xl text-sm font-bold ${tab==='orders'?'bg-indigo-600 text-white':'bg-white border text-gray-600'}`}><ClipboardCheck size={16} className="inline mr-2"/>Orders & collection ({orders.length})</button><button onClick={()=>void load()} className="ml-auto p-2.5 rounded-xl bg-white border"><RefreshCw size={17}/></button></div>
+    <div className="flex gap-2"><button onClick={()=>setTab('products')} className={`px-4 py-2.5 rounded-xl text-sm font-bold ${tab==='products'?'bg-indigo-600 text-white':'bg-white border text-gray-600'}`}><Package size={16} className="inline mr-2"/>Collections & products</button><button onClick={()=>setTab('orders')} className={`px-4 py-2.5 rounded-xl text-sm font-bold ${tab==='orders'?'bg-indigo-600 text-white':'bg-white border text-gray-600'}`}><ClipboardCheck size={16} className="inline mr-2"/>Orders & collection ({orders.length})</button><Link to="/verify-receipt" className="ml-auto px-3 py-2.5 rounded-xl bg-emerald-600 text-white text-sm font-bold">Verify receipt</Link><button onClick={()=>void load()} className="p-2.5 rounded-xl bg-white border"><RefreshCw size={17}/></button></div>
 
     {tab==='products'?<div className="grid xl:grid-cols-[330px_1fr] gap-6 items-start">
       <div className="space-y-5">
