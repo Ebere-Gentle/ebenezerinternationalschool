@@ -102,6 +102,13 @@ alter table public.store_orders enable row level security;
 alter table public.store_order_items enable row level security;
 alter table public.store_order_events enable row level security;
 
+grant select, insert, update, delete on public.store_categories to authenticated;
+grant select, insert, update, delete on public.store_products to authenticated;
+grant select, insert, update, delete on public.store_product_class_prices to authenticated;
+grant select on public.store_orders to authenticated;
+grant select on public.store_order_items to authenticated;
+grant select on public.store_order_events to authenticated;
+
 -- Students can read active store catalogue for their own branch and class.
 create policy store_categories_read on public.store_categories
 for select to authenticated
