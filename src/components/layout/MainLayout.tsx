@@ -56,6 +56,7 @@ import {
   UserCog,
   HandHelping,
   Box,
+  ShoppingBag,
   History,
   ShieldCheck,
 
@@ -318,6 +319,9 @@ const navigation: NavigationItem[] = [
   { label: 'Payment History', icon: Receipt, path: '/student/payments', roles: ['student'] },
   { label: 'My Classes', icon: BookOpen, path: '/student/classes', roles: ['student'] },
 
+  // School Store is visible to every authenticated role. Write permissions are enforced separately.
+  { label: 'School Store', icon: ShoppingBag, path: '/school-store', roles: ['admin', 'branch_admin', 'super_admin', 'director', 'principal', 'finance', 'teacher', 'parent', 'student', 'record_keeper', 'admin_asst', 'admissions_officer'] },
+
   // Settings - Available to all roles
   { label: 'Settings', icon: Settings, path: '/settings', roles: ['admin', 'super_admin', 'director', 'finance', 'teacher', 'parent', 'student', 'record_keeper', 'admin_asst'] },
   { label: 'Messages', icon: MessageSquare, path: '/user-messages', roles: ['teacher', 'parent', 'student', 'record_keeper', 'admin_asst'] },
@@ -330,6 +334,7 @@ const getDockNavigation = (role: string): NavigationItem[] => {
       { label: 'Dashboard', icon: LayoutDashboard, path: '/student/dashboard', roles: ['student'] },
       { label: 'My Profile', icon: User, path: '/student/profile', roles: ['student'] },
       { label: 'Results', icon: BarChart3, path: '/student/results/test', roles: ['student'] },
+      { label: 'School Store', icon: ShoppingBag, path: '/school-store', roles: ['student'] },
       { label: 'Pay Bill', icon: Wallet, path: '/student/paybill', roles: ['student'], badge: 'New' },
       { label: 'Payment History', icon: Receipt, path: '/student/payments', roles: ['student'] },
       { label: 'My Classes', icon: BookOpen, path: '/student/classes', roles: ['student'] },
@@ -342,6 +347,7 @@ const getDockNavigation = (role: string): NavigationItem[] => {
       { label: 'Dashboard', icon: LayoutDashboard, path: '/parent/dashboard', roles: ['parent'] },
       { label: 'My Children', icon: Users, path: '/parent/children', roles: ['parent'] },
       { label: 'Results', icon: BarChart3, path: '/parent/results/test', roles: ['parent'] },
+      { label: 'School Store', icon: ShoppingBag, path: '/school-store', roles: ['parent'] },
       { label: 'Pay Bill', icon: Wallet, path: '/parent/pay-bill', roles: ['parent'], badge: 'New' },
       { label: 'My Profile', icon: User, path: '/parent/profile', roles: ['parent'] },
       { label: 'Settings', icon: Settings, path: '/settings', roles: ['parent'] },
@@ -352,6 +358,7 @@ const getDockNavigation = (role: string): NavigationItem[] => {
     return [
       { label: 'Dashboard', icon: LayoutDashboard, path: '/admin-asst/dashboard', roles: ['record_keeper'] },
       { label: 'Students', icon: Users, path: '/admin-asst/students', roles: ['record_keeper'] },
+      { label: 'School Store', icon: ShoppingBag, path: '/school-store', roles: ['record_keeper'] },
       { label: 'Payment', icon: CreditCard, path: '/admin-asst/payment', roles: ['record_keeper'] },
       { label: 'Receipt Verification', icon: ShieldCheck, path: '/admin-asst/verify-receipt', roles: ['record_keeper', 'admin_asst'] },
       { label: 'Settings', icon: Settings, path: '/settings', roles: ['record_keeper'] },

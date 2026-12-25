@@ -13,7 +13,8 @@ type UserRole =
   | 'finance'
   | 'super_admin'
   | 'record_keeper'
-  | 'admin_asst';
+  | 'admin_asst'
+  | 'admissions_officer';
 
 interface ProtectedRouteProps {
   children: React.ReactNode;
@@ -53,6 +54,8 @@ const normalizeRole = (role: unknown): UserRole | null => {
     admin_assistant: 'admin_asst',
     admin_asst: 'admin_asst',
     adminassistant: 'admin_asst',
+    admissions_officer: 'admissions_officer',
+    admissions: 'admissions_officer',
   };
 
   return aliases[value] || null;
