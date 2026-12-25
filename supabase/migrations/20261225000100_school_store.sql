@@ -234,6 +234,9 @@ declare
   v_price numeric(12,2);
   v_qty integer;
   v_assignment_id text := 'ASN-STORE-' || upper(substr(replace(gen_random_uuid()::text,'-',''),1,12));
+  v_session_id uuid;
+  v_session text := 'Current Session';
+  v_term text := 'Current Term';
 begin
   select * into v_student
   from public.students
@@ -284,6 +287,16 @@ begin
 
   if v_total <= 0 then raise exception 'Order total must be greater than zero'; end if;
 
+  select s.id, s.session_name, s.term_name
+  into v_session_id, v_session, v_term
+  from public.academic_sessions s
+  where s.branch_id = v_student.branch_id and s.is_current = true
+  order by s.start_date desc nulls last
+  limit 1;
+
+  v_session := coalesce(v_session, 'Current Session');
+  v_term := coalesce(v_term, 'Current Term');
+
   insert into public.store_orders(id, order_number, branch_id, student_id, class_id, fee_id, assignment_row_id, subtotal, notes)
   values(v_order_id, v_order_number, v_student.branch_id, v_student.id, v_student.class_id, v_fee_id, v_assignment_row_id, v_total, p_notes);
 
@@ -315,26 +328,26 @@ begin
   insert into public.fees(
     id, fee_id, branch_id, class_id, category, name, description, amount,
     is_mandatory, is_optional, status, created_by, term, session,
-    payment_frequency, target_type, target_ids, apply_to_future_students, metadata
+    payment_frequency, target_type, target_ids, apply_to_future_students, academic_session_id, metadata
   )
   values(
     v_fee_id, v_fee_id, v_student.branch_id, v_student.class_id, 'STORE',
     'School Store Order ' || v_order_number,
     'School store purchase: ' || v_order_number,
     v_total, false, true, 'active', auth.uid(),
-    'Current Term', 'Current Session', 'one_time', 'student', array[v_student.id], false,
+    v_term, v_session, 'one_time', 'student', array[v_student.id], false, v_session_id,
     jsonb_build_object('source','school_store','store_order_id',v_order_id,'order_number',v_order_number)
   );
 
   insert into public.student_fee_assignments(
     id, assignment_id, student_id, fee_id, branch_id, original_amount, discount_amount,
     amount_due, amount_paid, balance, payment_status, assigned_date, is_active,
-    created_by, term, session, assigned_from_fee, payment_frequency, metadata
+    created_by, term, session, academic_session_id, assigned_from_fee, payment_frequency, metadata
   )
   values(
     v_assignment_row_id, v_assignment_id, v_student.id, v_fee_id, v_student.branch_id,
     v_total, 0, v_total, 0, v_total, 'unpaid', now(), true,
-    auth.uid(), 'Current Term', 'Current Session', true, 'one_time',
+    auth.uid(), v_term, v_session, v_session_id, true, 'one_time',
     jsonb_build_object('source','school_store','store_order_id',v_order_id)
   );
 
