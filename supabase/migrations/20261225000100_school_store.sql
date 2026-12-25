@@ -239,11 +239,14 @@ begin
   from public.students
   where user_id = auth.uid()
     and branch_id = public.current_user_branch_id()
-    and current_status::text not in ('left','graduated','inactive')
+    and current_status::text not in ('graduated','inactive','transferred')
   limit 1;
 
   if v_student.id is null then
     raise exception 'No active student profile is linked to this account';
+  end if;
+  if v_student.class_id is null then
+    raise exception 'Your student profile has no current class assigned';
   end if;
   if jsonb_typeof(p_items) <> 'array' or jsonb_array_length(p_items) = 0 then
     raise exception 'Your cart is empty';
@@ -418,3 +421,160 @@ $$;
 
 revoke all on function public.collect_store_order_item(uuid,integer,text) from public;
 grant execute on function public.collect_store_order_item(uuid,integer,text) to authenticated;
+
+
+-- Keep the order's payment state synchronized with the existing fee assignment ledger.
+create or replace function public.sync_store_order_payment_status()
+returns trigger
+language plpgsql
+security definer
+set search_path = public
+as $$
+declare
+  v_order_id uuid;
+  v_order public.store_orders%rowtype;
+  v_new_status text;
+begin
+  if coalesce(new.metadata->>'source','') <> 'school_store' then
+    return new;
+  end if;
+
+  v_order_id := nullif(new.metadata->>'store_order_id','')::uuid;
+  if v_order_id is null then return new; end if;
+
+  select * into v_order from public.store_orders where id = v_order_id for update;
+  if v_order.id is null or v_order.status in ('cancelled','collected','partially_collected') then
+    return new;
+  end if;
+
+  v_new_status := case
+    when coalesce(new.amount_paid,0) >= coalesce(new.amount_due,0) then 'paid'
+    when coalesce(new.amount_paid,0) > 0 then 'partially_paid'
+    else 'awaiting_payment'
+  end;
+
+  update public.store_orders
+  set amount_paid = coalesce(new.amount_paid,0),
+      status = v_new_status,
+      updated_at = now()
+  where id = v_order_id;
+
+  insert into public.store_order_events(order_id,event_type,performed_by,notes)
+  values(v_order_id,'PAYMENT_STATUS_UPDATED',auth.uid(),'Payment ledger updated the store order status');
+
+  return new;
+end;
+$$;
+
+drop trigger if exists trg_sync_store_order_payment_status on public.student_fee_assignments;
+create trigger trg_sync_store_order_payment_status
+after update of amount_paid, amount_due, payment_status
+on public.student_fee_assignments
+for each row
+when (coalesce(new.metadata->>'source','') = 'school_store')
+execute function public.sync_store_order_payment_status();
+
+-- A student may cancel an unpaid order; reservations and the linked assignment are released.
+create or replace function public.cancel_store_order(p_order_id uuid)
+returns void
+language plpgsql
+security definer
+set search_path = public
+as $$
+declare
+  v_order public.store_orders%rowtype;
+  v_item record;
+begin
+  select * into v_order from public.store_orders
+  where id = p_order_id
+    and student_id in (select s.id from public.students s where s.user_id = auth.uid())
+  for update;
+
+  if v_order.id is null then raise exception 'Order not found'; end if;
+  if v_order.status <> 'awaiting_payment' or coalesce(v_order.amount_paid,0) > 0 then
+    raise exception 'Only unpaid orders can be cancelled';
+  end if;
+
+  for v_item in
+    select product_id, quantity from public.store_order_items where order_id = p_order_id
+  loop
+    if v_item.product_id is not null then
+      update public.store_products
+      set stock_reserved = greatest(0, stock_reserved - v_item.quantity),
+          updated_at = now()
+      where id = v_item.product_id and track_inventory;
+    end if;
+  end loop;
+
+  update public.student_fee_assignments
+  set is_active = false, payment_status = 'inactive', balance = 0, updated_at = now()
+  where id = v_order.assignment_row_id and coalesce(amount_paid,0) = 0;
+
+  update public.fees set status = 'inactive', target_ids = '{}'::uuid[], updated_at = now()
+  where id = v_order.fee_id;
+
+  update public.store_orders
+  set status = 'cancelled', cancelled_at = now(), cancelled_by = auth.uid(), updated_at = now()
+  where id = p_order_id;
+
+  insert into public.store_order_events(order_id,event_type,performed_by,notes)
+  values(p_order_id,'ORDER_CANCELLED',auth.uid(),'Unpaid order cancelled and reserved stock released');
+end;
+$$;
+
+revoke all on function public.cancel_store_order(uuid) from public;
+grant execute on function public.cancel_store_order(uuid) to authenticated;
+
+-- Product images use a dedicated public-read bucket with branch-scoped manager writes.
+insert into storage.buckets (id, name, public)
+values ('store-products', 'store-products', true)
+on conflict (id) do update set public = excluded.public;
+
+create policy store_product_images_public_read
+on storage.objects for select
+to public
+using (bucket_id = 'store-products');
+
+create policy store_product_images_manager_insert
+on storage.objects for insert
+to authenticated
+with check (
+  bucket_id = 'store-products'
+  and public.current_user_has_role(array['admin','super_admin','director','record_keeper'])
+  and (
+    public.current_user_has_role(array['super_admin'])
+    or (storage.foldername(name))[1] = public.current_user_branch_id()::text
+  )
+);
+
+create policy store_product_images_manager_update
+on storage.objects for update
+to authenticated
+using (
+  bucket_id = 'store-products'
+  and public.current_user_has_role(array['admin','super_admin','director','record_keeper'])
+  and (
+    public.current_user_has_role(array['super_admin'])
+    or (storage.foldername(name))[1] = public.current_user_branch_id()::text
+  )
+)
+with check (
+  bucket_id = 'store-products'
+  and public.current_user_has_role(array['admin','super_admin','director','record_keeper'])
+  and (
+    public.current_user_has_role(array['super_admin'])
+    or (storage.foldername(name))[1] = public.current_user_branch_id()::text
+  )
+);
+
+create policy store_product_images_manager_delete
+on storage.objects for delete
+to authenticated
+using (
+  bucket_id = 'store-products'
+  and public.current_user_has_role(array['admin','super_admin','director','record_keeper'])
+  and (
+    public.current_user_has_role(array['super_admin'])
+    or (storage.foldername(name))[1] = public.current_user_branch_id()::text
+  )
+);
