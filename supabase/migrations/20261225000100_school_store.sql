@@ -586,6 +586,8 @@ create table if not exists public.payment_assignment_sync (
   payment_id uuid primary key references public.payments(id) on delete cascade,
   synced_at timestamptz not null default now()
 );
+alter table public.payment_assignment_sync enable row level security;
+revoke all on table public.payment_assignment_sync from anon, authenticated;
 
 create or replace function public.sync_approved_payment_to_fee_assignment()
 returns trigger
