@@ -817,6 +817,7 @@ const PaymentsList: React.FC = () => {
         .single();
 
       if (fetchError) throw fetchError;
+      const approvedAmountPaid = Number(payment?.amount_paid || payment?.amount || 0);
 
       // Generate security data if not already present
       let receiptSignature = payment?.receipt_signature || '';
@@ -841,7 +842,7 @@ const PaymentsList: React.FC = () => {
           paymentId,
           payment?.receipt_number || '',
           payment?.student_id || '',
-          String(payment?.amount_paid || 0),
+          String(approvedAmountPaid),
           payment?.transaction_reference || '',
           new Date().toISOString(),
         ].join('|');
@@ -924,6 +925,7 @@ const PaymentsList: React.FC = () => {
       // Build update data with all security fields
       const updateData: any = {
         status: 'completed',
+        amount_paid: approvedAmountPaid,
         approved_by: user?.id,
         approved_at: new Date().toISOString(),
         updated_at: new Date().toISOString(),
