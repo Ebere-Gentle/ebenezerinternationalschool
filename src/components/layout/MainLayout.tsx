@@ -113,7 +113,6 @@ const navigation: NavigationItem[] = [
   { label: 'Sessions', icon: Calendar, path: '/admin-asst/sessions', roles: ['record_keeper'] },
   { label: 'Collections', icon: HandHelping, path: '/admin-asst/collections', roles: ['record_keeper'] },
   { label: 'Inventory', icon: Box, path: '/admin-asst/inventory', roles: ['record_keeper'] },
-      { label: 'School Store', icon: ShoppingBag, path: '/admin-asst/store', roles: ['record_keeper'] },
   { label: 'School Store', icon: ShoppingBag, path: '/admin-asst/store', roles: ['record_keeper'] },
   { label: 'Reports', icon: BarChart3, path: '/admin-asst/reports', roles: ['record_keeper'] },
   { label: 'Activity Log', icon: History, path: '/admin-asst/activity', roles: ['record_keeper'] },
@@ -319,8 +318,7 @@ const navigation: NavigationItem[] = [
   },
 
   { label: 'School Store', icon: ShoppingBag, path: '/student/store', roles: ['student'] },
-  { label: 'School Store', icon: ShoppingBag, path: '/student/store', roles: ['student'] },
-      { label: 'Pay Bill', icon: Wallet, path: '/student/paybill', roles: ['student'], badge: 'New' },
+  { label: 'Pay Bill', icon: Wallet, path: '/student/paybill', roles: ['student'], badge: 'New' },
   { label: 'Payment History', icon: Receipt, path: '/student/payments', roles: ['student'] },
   { label: 'My Classes', icon: BookOpen, path: '/student/classes', roles: ['student'] },
 
@@ -336,6 +334,7 @@ const getDockNavigation = (role: string): NavigationItem[] => {
       { label: 'Dashboard', icon: LayoutDashboard, path: '/student/dashboard', roles: ['student'] },
       { label: 'My Profile', icon: User, path: '/student/profile', roles: ['student'] },
       { label: 'Results', icon: BarChart3, path: '/student/results/test', roles: ['student'] },
+      { label: 'School Store', icon: ShoppingBag, path: '/student/store', roles: ['student'] },
       { label: 'Pay Bill', icon: Wallet, path: '/student/paybill', roles: ['student'], badge: 'New' },
       { label: 'Payment History', icon: Receipt, path: '/student/payments', roles: ['student'] },
       { label: 'My Classes', icon: BookOpen, path: '/student/classes', roles: ['student'] },
@@ -358,6 +357,7 @@ const getDockNavigation = (role: string): NavigationItem[] => {
     return [
       { label: 'Dashboard', icon: LayoutDashboard, path: '/admin-asst/dashboard', roles: ['record_keeper'] },
       { label: 'Students', icon: Users, path: '/admin-asst/students', roles: ['record_keeper'] },
+      { label: 'School Store', icon: ShoppingBag, path: '/admin-asst/store', roles: ['record_keeper'] },
       { label: 'Payment', icon: CreditCard, path: '/admin-asst/payment', roles: ['record_keeper'] },
       { label: 'Receipt Verification', icon: ShieldCheck, path: '/admin-asst/verify-receipt', roles: ['record_keeper', 'admin_asst'] },
       { label: 'Settings', icon: Settings, path: '/settings', roles: ['record_keeper'] },
