@@ -45,8 +45,7 @@ import AdminAsst from './pages/adminAsst';
 import AdminAsstProfile from './pages/adminAsst/AdminAsstProfile';
 import AdminAsstPayment from './pages/adminAsst/AdminAsstPayment';
 import AttendanceManagement from './pages/academic/AttendanceManagement';
-import StudentStore from './pages/student/StudentStore';
-import StoreManagement from './pages/store/StoreManagement';
+import SchoolStore from './pages/store/SchoolStore';
 import VerifyReceipt from './pages/VerifyReceipt';
 
 import StudentViewTest from './pages/student/results/StudentViewTest';
@@ -102,7 +101,7 @@ const AppRoutes: React.FC = () => (
       <Route path="sessions" element={<AdminAsst />} />
       <Route path="collections" element={<AdminAsst />} />
       <Route path="inventory" element={<AdminAsst />} />
-      <Route path="store" element={<StoreManagement />} />
+      <Route path="store" element={<Navigate to="/school-store" replace />} />
       <Route path="reports" element={<AdminAsst />} />
       <Route path="activity" element={<AdminAsst />} />
       <Route path="payment" element={<AdminAsstPayment />} />
@@ -117,7 +116,7 @@ const AppRoutes: React.FC = () => (
       <Route path="profile" element={<StudentProfile />} />
       <Route path="payments" element={<StudentPayments />} />
       <Route path="paybill" element={<StudentPayBill />} />
-      <Route path="store" element={<StudentStore />} />
+      <Route path="store" element={<Navigate to="/school-store" replace />} />
       <Route path="attendance" element={<AttendanceManagement />} />
       <Route path="results/test" element={<StudentViewTest />} />
       <Route path="results/exam" element={<StudentViewExam />} />
@@ -151,7 +150,8 @@ const AppRoutes: React.FC = () => (
       <Route path="results/summary" element={<ParentResultSummary />} />
     </Route>
 
-    <Route path="/store-management" element={<ProtectedRoute allowedRoles={["admin", "super_admin", "director"]}><MainLayout /></ProtectedRoute>}><Route index element={<StoreManagement />} /></Route>
+    <Route path="/school-store" element={<ProtectedRoute allowedRoles={["admin", "branch_admin", "director", "super_admin", "principal", "record_keeper", "finance", "teacher", "student", "parent", "admin_asst", "admissions_officer"]}><MainLayout /></ProtectedRoute>}><Route index element={<SchoolStore />} /></Route>
+    <Route path="/store-management" element={<Navigate to="/school-store" replace />} />
     <Route path="/verify-receipt" element={<ProtectedRoute allowedRoles={["admin", "super_admin", "director", "finance", "record_keeper", "admin_asst"]}><MainLayout /></ProtectedRoute>}><Route index element={<VerifyReceipt />} /></Route>
 
     <Route path="/attendance" element={<ProtectedRoute allowedRoles={[...ATTENDANCE_ADMIN_ROLES, 'teacher']}><MainLayout /></ProtectedRoute>}>
