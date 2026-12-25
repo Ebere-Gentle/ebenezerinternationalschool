@@ -14,7 +14,7 @@ const money = (n: number) => new Intl.NumberFormat('en-NG',{style:'currency',cur
 
 const StoreManagement: React.FC = () => {
   const { user } = useAuth();
-  const normalizedRole = String(user?.role || '').trim().toLowerCase().replace(/[\\s-]+/g, '_');
+  const normalizedRole = String(user?.role || '').trim().toLowerCase().replace(/[\s-]+/g, '_');
   const canManageStore = normalizedRole === 'branch_admin' || normalizedRole === 'record_keeper';
   const [branchId,setBranchId]=useState(user?.branch_id||'');
   const [classes,setClasses]=useState<SchoolClass[]>([]);
