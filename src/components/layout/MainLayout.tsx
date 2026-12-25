@@ -56,6 +56,7 @@ import {
   UserCog,
   HandHelping,
   Box,
+  ShoppingBag,
   History,
   ShieldCheck,
 
@@ -112,6 +113,8 @@ const navigation: NavigationItem[] = [
   { label: 'Sessions', icon: Calendar, path: '/admin-asst/sessions', roles: ['record_keeper'] },
   { label: 'Collections', icon: HandHelping, path: '/admin-asst/collections', roles: ['record_keeper'] },
   { label: 'Inventory', icon: Box, path: '/admin-asst/inventory', roles: ['record_keeper'] },
+      { label: 'School Store', icon: ShoppingBag, path: '/admin-asst/store', roles: ['record_keeper'] },
+  { label: 'School Store', icon: ShoppingBag, path: '/admin-asst/store', roles: ['record_keeper'] },
   { label: 'Reports', icon: BarChart3, path: '/admin-asst/reports', roles: ['record_keeper'] },
   { label: 'Activity Log', icon: History, path: '/admin-asst/activity', roles: ['record_keeper'] },
   { label: 'Payment', icon: CreditCard, path: '/admin-asst/payment', roles: ['record_keeper', 'admin_asst'] },
@@ -206,6 +209,7 @@ const navigation: NavigationItem[] = [
       { label: 'Library', icon: BookOpen, path: '/library', roles: ['admin', 'super_admin', 'director'] },
       { label: 'Promotion', icon: ArrowUp, path: '/promotion', roles: ['admin', 'super_admin', 'director'] },
       { label: 'Backup', icon: Download, path: '/school-backup', roles: ['admin', 'super_admin', 'director'] },
+      { label: 'School Store', icon: ShoppingBag, path: '/store-management', roles: ['admin', 'super_admin', 'director'] },
     ]
   },
 
@@ -314,7 +318,9 @@ const navigation: NavigationItem[] = [
     ]
   },
 
-  { label: 'Pay Bill', icon: Wallet, path: '/student/paybill', roles: ['student'], badge: 'New' },
+  { label: 'School Store', icon: ShoppingBag, path: '/student/store', roles: ['student'] },
+  { label: 'School Store', icon: ShoppingBag, path: '/student/store', roles: ['student'] },
+      { label: 'Pay Bill', icon: Wallet, path: '/student/paybill', roles: ['student'], badge: 'New' },
   { label: 'Payment History', icon: Receipt, path: '/student/payments', roles: ['student'] },
   { label: 'My Classes', icon: BookOpen, path: '/student/classes', roles: ['student'] },
 
