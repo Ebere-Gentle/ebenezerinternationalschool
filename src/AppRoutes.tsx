@@ -45,6 +45,8 @@ import AdminAsst from './pages/adminAsst';
 import AdminAsstProfile from './pages/adminAsst/AdminAsstProfile';
 import AdminAsstPayment from './pages/adminAsst/AdminAsstPayment';
 import AttendanceManagement from './pages/academic/AttendanceManagement';
+import StudentStore from './pages/student/StudentStore';
+import StoreManagement from './pages/store/StoreManagement';
 
 import StudentViewTest from './pages/student/results/StudentViewTest';
 import StudentViewExam from './pages/student/results/StudentViewExam';
@@ -99,6 +101,7 @@ const AppRoutes: React.FC = () => (
       <Route path="sessions" element={<AdminAsst />} />
       <Route path="collections" element={<AdminAsst />} />
       <Route path="inventory" element={<AdminAsst />} />
+      <Route path="store" element={<StoreManagement />} />
       <Route path="reports" element={<AdminAsst />} />
       <Route path="activity" element={<AdminAsst />} />
       <Route path="payment" element={<AdminAsstPayment />} />
@@ -113,6 +116,7 @@ const AppRoutes: React.FC = () => (
       <Route path="profile" element={<StudentProfile />} />
       <Route path="payments" element={<StudentPayments />} />
       <Route path="paybill" element={<StudentPayBill />} />
+      <Route path="store" element={<StudentStore />} />
       <Route path="attendance" element={<AttendanceManagement />} />
       <Route path="results/test" element={<StudentViewTest />} />
       <Route path="results/exam" element={<StudentViewExam />} />
@@ -145,6 +149,8 @@ const AppRoutes: React.FC = () => (
       <Route path="results/cbt" element={<ParentViewCBT />} />
       <Route path="results/summary" element={<ParentResultSummary />} />
     </Route>
+
+    <Route path="/store-management" element={<ProtectedRoute allowedRoles={["admin", "super_admin", "director"]}><MainLayout /></ProtectedRoute>}><Route index element={<StoreManagement />} /></Route>
 
     <Route path="/attendance" element={<ProtectedRoute allowedRoles={[...ATTENDANCE_ADMIN_ROLES, 'teacher']}><MainLayout /></ProtectedRoute>}>
       <Route index element={<AttendanceManagement />} />
