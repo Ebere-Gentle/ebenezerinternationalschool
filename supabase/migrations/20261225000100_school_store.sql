@@ -578,3 +578,68 @@ using (
     or (storage.foldername(name))[1] = public.current_user_branch_id()::text
   )
 );
+
+
+-- Existing student Pay Bill bank transfers are inserted as pending and approved later.
+-- On approval, post the payment to the existing assignment ledger exactly once.
+create table if not exists public.payment_assignment_sync (
+  payment_id uuid primary key references public.payments(id) on delete cascade,
+  synced_at timestamptz not null default now()
+);
+
+create or replace function public.sync_approved_payment_to_fee_assignment()
+returns trigger
+language plpgsql
+security definer
+set search_path = public
+as $$
+declare
+  v_paid numeric(12,2);
+begin
+  if lower(coalesce(new.status,'')) not in ('completed','success','successful','paid','approved')
+     or lower(coalesce(old.status,'')) in ('completed','success','successful','paid','approved')
+     or new.assignment_id is null then
+    return new;
+  end if;
+
+  insert into public.payment_assignment_sync(payment_id)
+  values(new.id)
+  on conflict (payment_id) do nothing;
+
+  if not found then
+    return new;
+  end if;
+
+  v_paid := coalesce(nullif(new.amount_paid,0), new.amount, 0);
+
+  update public.student_fee_assignments
+  set amount_paid = least(coalesce(amount_due,0), coalesce(amount_paid,0) + v_paid),
+      balance = greatest(0, coalesce(amount_due,0) - (coalesce(amount_paid,0) + v_paid)),
+      payment_status = case
+        when greatest(0, coalesce(amount_due,0) - (coalesce(amount_paid,0) + v_paid)) <= 0 then 'paid'
+        else 'partial'
+      end,
+      updated_at = now()
+  where id = new.assignment_id
+    and student_id = new.student_id
+    and is_active = true;
+
+  if not found then
+    delete from public.payment_assignment_sync where payment_id = new.id;
+  end if;
+
+  return new;
+end;
+$$;
+
+revoke all on function public.sync_approved_payment_to_fee_assignment() from public;
+
+drop trigger if exists trg_sync_approved_payment_to_fee_assignment on public.payments;
+create trigger trg_sync_approved_payment_to_fee_assignment
+after update of status on public.payments
+for each row
+when (
+  lower(coalesce(new.status,'')) in ('completed','success','successful','paid','approved')
+  and lower(coalesce(old.status,'')) not in ('completed','success','successful','paid','approved')
+)
+execute function public.sync_approved_payment_to_fee_assignment();
